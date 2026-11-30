@@ -340,10 +340,10 @@ inline int mnt_vectorinterp__getTangentVectors(VectorInterp_t** self, std::size_
         double a231 = crossDot(c, b, normal);
         double a302 = crossDot(c, d, normal);
 
-        // Jacobian for this quad, should be a strictly positive quantity if nodes are
+        // Cell-average Jacobian, should be a strictly positive quantity if nodes are
         // ordered correctly
-        jac = 0.25*(a013 + a120 + a231 + a302);
-        if (jac <= 0) {
+        double jacAvg = 0.25*(a013 + a120 + a231 + a302);
+        if (jacAvg <= 0) {
             std::stringstream msg;
             msg << "bad cell " << cellId << " vertices: " <<
                             v0 << ";" << v1 << ";" << v2  << ";" << v3;
@@ -355,6 +355,20 @@ inline int mnt_vectorinterp__getTangentVectors(VectorInterp_t** self, std::size_
         // in the other direction
         drdXsi = ate*a + eta*c;
         drdEta = isx*d + xsi*b;
+
+        // Jacobian at the target point, consistent with drdXsi and drdEta. The dual
+        // basis cross(drdEta, normal)/jac, cross(normal, drdXsi)/jac (and the face
+        // vectors) are exact only with this pointwise value; the cell average differs
+        // from it by O(h) on non-parallelogram cells, which limits higher order
+        // elements to first order.
+        jac = crossDot(drdXsi, drdEta, normal);
+        if (jac <= 0) {
+            std::stringstream msg;
+            msg << "non-positive Jacobian " << jac << " in cell " << cellId <<
+                            " at parametric coordinates " << xsi << ", " << eta;
+            mntlog::warn(__FILE__, __func__, __LINE__, msg.str());
+            ier = 1;
+        }
 
         return ier;
 }

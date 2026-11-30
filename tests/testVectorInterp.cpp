@@ -910,8 +910,112 @@ void testSlantedSpherical() {
 
 }
 
+/**
+ * Check that the interpolated vectors reproduce the element's covariant components
+ * at points inside a non-parallelogram cell (a trapezoid), where the Jacobian of the
+ * bilinear cell map varies across the cell.
+ *
+ * For edge (W1) vectors v, the covariant components are v . dr/dxi = a and
+ * v . dr/deta = b. For face (W2) vectors, normal . (v x dr/deta) = b and
+ * normal . (dr/dxi x v) = -a. These identities hold exactly only if the dual
+ * basis uses the Jacobian at the target point, not the cell average.
+ */
+void testTrapezoidPointwiseJacobian() {
+
+    int ier;
+    vtkIdType numCells = 1;
+    // trapezoid: J(xi, eta) = 2 - eta, cell average 1.5
+    std::vector<double> points{0.,  0., 0.,
+                               2.,  0., 0.,
+                               1.5, 1., 0.,
+                               0.5, 1., 0.};
+    const Vec3 v0(&points[0]), v1(&points[3]), v2(&points[6]), v3(&points[9]);
+    Grid_t* mgrid = NULL;
+    ier = mnt_grid_new(&mgrid);
+    assert(ier == 0);
+    ier = mnt_grid_setFlags(&mgrid, 0, 0, 0);
+    assert(ier == 0);
+    ier = mnt_grid_setPointsPtr(&mgrid, &points[0]);
+    assert(ier == 0);
+    ier = mnt_grid_build(&mgrid, 4, numCells);
+    assert(ier == 0);
+
+    vmtLonLatCellLocator* cloc = vmtLonLatCellLocator::New();
+    vtkUnstructuredGrid* ugrid;
+    ier = mnt_grid_get(&mgrid, &ugrid);
+    assert(ier == 0);
+    cloc->SetDataSet(ugrid);
+    cloc->SetNumberOfCellsPerBucket(10);
+    cloc->BuildLocator();
+
+    VectorInterp_t* vp = NULL;
+    ier = mnt_vectorinterp_new(&vp);
+    assert(ier == 0);
+    ier = mnt_vectorinterp_setGrid(&vp, mgrid);
+    assert(ier == 0);
+    ier = mnt_vectorinterp_setLocator(&vp, cloc);
+    assert(ier == 0);
+
+    // target points, given by their parametric coordinates
+    const std::size_t numTargets = 4;
+    const double xis[]  = {0.25, 0.7, 0.5, 0.1};
+    const double etas[] = {0.2,  0.8, 0.5, 0.9};
+    std::vector<double> targets(3*numTargets);
+    for (std::size_t i = 0; i < numTargets; ++i) {
+        double xi = xis[i], eta = etas[i];
+        Vec3 r = (1. - xi)*(1. - eta)*v0 + xi*(1. - eta)*v1 + xi*eta*v2 + (1. - xi)*eta*v3;
+        for (std::size_t j = 0; j < 3; ++j) targets[3*i + j] = r[j];
+    }
+    ier = mnt_vectorinterp_findPoints(&vp, numTargets, &targets[0], 1.e-10);
+    assert(ier == 0);
+
+    // cell by cell edge data
+    std::vector<double> data{0.3, -1.1, 0.7, 2.0};
+    std::vector<double> edgeVecs(3*numTargets), faceVecs(3*numTargets);
+    ier = mnt_vectorinterp_getEdgeVectors(&vp, &data[0], MNT_CELL_BY_CELL_DATA, &edgeVecs[0]);
+    assert(ier == 0);
+    ier = mnt_vectorinterp_getFaceVectors(&vp, &data[0], MNT_CELL_BY_CELL_DATA, &faceVecs[0]);
+    assert(ier == 0);
+
+    Vec3 normal(0.);
+    normal[2] = 1.;
+    const double tol = 1.e-12;
+    for (std::size_t i = 0; i < numTargets; ++i) {
+        double xi = xis[i], eta = etas[i];
+
+        // the locator must return the parametric coordinates we started from
+        assert(std::fabs(vp->pcoords[i][0] - xi) < 1.e-10);
+        assert(std::fabs(vp->pcoords[i][1] - eta) < 1.e-10);
+
+        // tangent vectors of the bilinear map and lowest order covariant components
+        Vec3 drdXsi = (1. - eta)*(v1 - v0) + eta*(v2 - v3);
+        Vec3 drdEta = (1. - xi)*(v3 - v0) + xi*(v2 - v1);
+        double a = data[0]*(1. - eta) + data[2]*eta;
+        double b = data[3]*(1. - xi) + data[1]*xi;
+
+        Vec3 ve(&edgeVecs[3*i]);
+        Vec3 vf(&faceVecs[3*i]);
+
+        double errEdge = std::max(std::fabs(dot(ve, drdXsi) - a),
+                                  std::fabs(dot(ve, drdEta) - b));
+        double errFace = std::max(std::fabs(crossDot(vf, drdEta, normal) - b),
+                                  std::fabs(crossDot(drdXsi, vf, normal) + a));
+        std::cout << "testTrapezoidPointwiseJacobian: xi=" << xi << " eta=" << eta
+                  << " edge error=" << errEdge << " face error=" << errFace << '\n';
+        assert(errEdge < tol);
+        assert(errFace < tol);
+    }
+
+    ier = mnt_vectorinterp_del(&vp);
+    assert(ier == 0);
+    cloc->Delete();
+    ier = mnt_grid_del(&mgrid);
+    assert(ier == 0);
+}
+
 int main(int argc, char** argv) {
 
+    testTrapezoidPointwiseJacobian();
     testSlantedSpherical();
     testSlantedCartesian();
     testSqueezed();
