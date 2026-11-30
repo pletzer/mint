@@ -1013,9 +1013,98 @@ void testTrapezoidPointwiseJacobian() {
     assert(ier == 0);
 }
 
+/**
+ * Cell with a collapsed edge (v2 == v3), as in the pole cells of a lon-lat grid in
+ * x, y, z coordinates. The pointwise Jacobian J = 1 - eta vanishes at the apex, where
+ * the vector must still be finite. The edge data are the line integrals of a constant
+ * field u, which the lowest order element reproduces exactly in this cell, so the edge
+ * vectors must return u everywhere, including at the apex, and the face vectors
+ * u x zHat.
+ */
+void testCollapsedEdge() {
+
+    int ier;
+    vtkIdType numCells = 1;
+    std::vector<double> points{0.,  0., 0.,
+                               1.,  0., 0.,
+                               0.5, 1., 0.,
+                               0.5, 1., 0.};
+    const Vec3 v0(&points[0]), v1(&points[3]), v2(&points[6]), v3(&points[9]);
+    Grid_t* mgrid = NULL;
+    ier = mnt_grid_new(&mgrid);
+    assert(ier == 0);
+    ier = mnt_grid_setFlags(&mgrid, 0, 0, 0);
+    assert(ier == 0);
+    ier = mnt_grid_setPointsPtr(&mgrid, &points[0]);
+    assert(ier == 0);
+    ier = mnt_grid_build(&mgrid, 4, numCells);
+    assert(ier == 0);
+
+    vmtLonLatCellLocator* cloc = vmtLonLatCellLocator::New();
+    vtkUnstructuredGrid* ugrid;
+    ier = mnt_grid_get(&mgrid, &ugrid);
+    assert(ier == 0);
+    cloc->SetDataSet(ugrid);
+    cloc->SetNumberOfCellsPerBucket(10);
+    cloc->BuildLocator();
+
+    VectorInterp_t* vp = NULL;
+    ier = mnt_vectorinterp_new(&vp);
+    assert(ier == 0);
+    ier = mnt_vectorinterp_setGrid(&vp, mgrid);
+    assert(ier == 0);
+    ier = mnt_vectorinterp_setLocator(&vp, cloc);
+    assert(ier == 0);
+
+    // interior, near the apex and exactly at the apex
+    const std::size_t numTargets = 3;
+    std::vector<double> targets{0.4, 0.3,   0.,
+                                0.5, 0.999, 0.,
+                                0.5, 1.,    0.};
+    ier = mnt_vectorinterp_findPoints(&vp, numTargets, &targets[0], 1.e-10);
+    assert(ier == 0);
+
+    // cell by cell edge data: line integrals of a constant field u along the edges
+    // 0: v0->v1, 1: v1->v2, 2: v3->v2 (collapsed), 3: v0->v3
+    Vec3 u(0.);
+    u[0] = 0.3; u[1] = -0.7;
+    std::vector<double> data{dot(v1 - v0, u), dot(v2 - v1, u), dot(v2 - v3, u), dot(v3 - v0, u)};
+
+    std::vector<double> edgeVecs(3*numTargets), faceVecs(3*numTargets);
+    ier = mnt_vectorinterp_getEdgeVectors(&vp, &data[0], MNT_CELL_BY_CELL_DATA, &edgeVecs[0]);
+    assert(ier == 0);
+    ier = mnt_vectorinterp_getFaceVectors(&vp, &data[0], MNT_CELL_BY_CELL_DATA, &faceVecs[0]);
+    assert(ier == 0);
+
+    // tolerances: rounding in the interior, the small inward shift at the apex
+    const double tols[] = {1.e-12, 1.e-12, 1.e-6};
+    for (std::size_t i = 0; i < numTargets; ++i) {
+        double errEdge = 0, errFace = 0;
+        for (std::size_t j = 0; j < 3; ++j) {
+            assert(std::isfinite(edgeVecs[3*i + j]) && std::isfinite(faceVecs[3*i + j]));
+        }
+        errEdge = std::max(std::fabs(edgeVecs[3*i + 0] - u[0]),
+                           std::fabs(edgeVecs[3*i + 1] - u[1]));
+        // face vector of the same data is u x zHat = (u_y, -u_x)
+        errFace = std::max(std::fabs(faceVecs[3*i + 0] - u[1]),
+                           std::fabs(faceVecs[3*i + 1] + u[0]));
+        std::cout << "testCollapsedEdge: target " << targets[3*i] << ", " << targets[3*i + 1]
+                  << " edge error=" << errEdge << " face error=" << errFace << '\n';
+        assert(errEdge < tols[i]);
+        assert(errFace < tols[i]);
+    }
+
+    ier = mnt_vectorinterp_del(&vp);
+    assert(ier == 0);
+    cloc->Delete();
+    ier = mnt_grid_del(&mgrid);
+    assert(ier == 0);
+}
+
 int main(int argc, char** argv) {
 
     testTrapezoidPointwiseJacobian();
+    testCollapsedEdge();
     testSlantedSpherical();
     testSlantedCartesian();
     testSqueezed();
