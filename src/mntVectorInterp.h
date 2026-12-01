@@ -291,7 +291,23 @@ inline Vec3 cartesianFromRadians(const Vec3& p) {
     return res;
 }
 
+/**
+ * Get the tangent vectors, cell normal and Jacobian at a target point
+ * @param self instance of VectorInterp_t
+ * @param iTargetId target point index
+ * @param xsi parametric coordinate (output). Normally the target's own; moved slightly
+ *            towards the cell centre if the Jacobian vanishes at the target (collapsed edge)
+ * @param eta parametric coordinate (output), see xsi
+ * @param drdXsi tangent vector d r/d xsi at (xsi, eta) (output)
+ * @param drdEta tangent vector d r/d eta at (xsi, eta) (output)
+ * @param normal unit cell normal (output)
+ * @param jac Jacobian normal . (drdXsi x drdEta) at (xsi, eta) (output)
+ * @return 0 if successful
+ * @note use the returned (xsi, eta), not the stored parametric coordinates, to evaluate
+ *       the covariant components, so that they are consistent with the tangent vectors
+ */
 inline int mnt_vectorinterp__getTangentVectors(VectorInterp_t** self, std::size_t iTargetId,
+                                                double& xsi, double& eta,
                                                 Vec3& drdXsi, Vec3& drdEta, Vec3& normal, double& jac) {
 
         Vec3 v0, v1, v2, v3;
@@ -299,10 +315,8 @@ inline int mnt_vectorinterp__getTangentVectors(VectorInterp_t** self, std::size_
         int ier = 0;
 
         // parametric coordinates of the target point
-        double xsi = (*self)->pcoords[iTargetId][0];
-        double eta = (*self)->pcoords[iTargetId][1];
-        double isx = 1.0 - xsi;
-        double ate = 1.0 - eta;
+        xsi = (*self)->pcoords[iTargetId][0];
+        eta = (*self)->pcoords[iTargetId][1];
 
         // get the cell vertices, this should never fail
         mnt_grid_getPoints(&(*self)->grid, cellId, 0, &v0[0], &v1[0]);
@@ -340,10 +354,10 @@ inline int mnt_vectorinterp__getTangentVectors(VectorInterp_t** self, std::size_
         double a231 = crossDot(c, b, normal);
         double a302 = crossDot(c, d, normal);
 
-        // Jacobian for this quad, should be a strictly positive quantity if nodes are
+        // Cell-average Jacobian, should be a strictly positive quantity if nodes are
         // ordered correctly
-        jac = 0.25*(a013 + a120 + a231 + a302);
-        if (jac <= 0) {
+        double jacAvg = 0.25*(a013 + a120 + a231 + a302);
+        if (jacAvg <= 0) {
             std::stringstream msg;
             msg << "bad cell " << cellId << " vertices: " <<
                             v0 << ";" << v1 << ";" << v2  << ";" << v3;
@@ -353,8 +367,37 @@ inline int mnt_vectorinterp__getTangentVectors(VectorInterp_t** self, std::size_
 
         // cotangent vectors obtained by finite differencing and linearly interpolating
         // in the other direction
-        drdXsi = ate*a + eta*c;
-        drdEta = isx*d + xsi*b;
+        drdXsi = (1.0 - eta)*a + eta*c;
+        drdEta = (1.0 - xsi)*d + xsi*b;
+
+        // Jacobian at the target point, consistent with drdXsi and drdEta. The dual
+        // basis cross(drdEta, normal)/jac, cross(normal, drdXsi)/jac (and the face
+        // vectors) are exact only with this pointwise value; the cell average differs
+        // from it by O(h) on non-parallelogram cells, which limits higher order
+        // elements to first order.
+        jac = crossDot(drdXsi, drdEta, normal);
+
+        // In a cell with a collapsed edge (e.g. a pole cell of a lon-lat grid in x, y, z
+        // coordinates) the Jacobian vanishes at the collapsed vertex and the vector
+        // there is a 0/0 limit. Evaluate it just inside the cell instead, moving the
+        // point a distance of at most 0.5*MNT_COLLAPSED_SHIFT towards the cell centre.
+        const double MNT_COLLAPSED_JAC_TOL = 1.e-10;
+        const double MNT_COLLAPSED_SHIFT = 1.e-8;
+        if (jacAvg > 0 && jac <= MNT_COLLAPSED_JAC_TOL*jacAvg) {
+            xsi = 0.5 + (1.0 - MNT_COLLAPSED_SHIFT)*(xsi - 0.5);
+            eta = 0.5 + (1.0 - MNT_COLLAPSED_SHIFT)*(eta - 0.5);
+            drdXsi = (1.0 - eta)*a + eta*c;
+            drdEta = (1.0 - xsi)*d + xsi*b;
+            jac = crossDot(drdXsi, drdEta, normal);
+        }
+
+        if (jac <= 0) {
+            std::stringstream msg;
+            msg << "non-positive Jacobian " << jac << " in cell " << cellId <<
+                            " at parametric coordinates " << xsi << ", " << eta;
+            mntlog::warn(__FILE__, __func__, __LINE__, msg.str());
+            ier = 1;
+        }
 
         return ier;
 }

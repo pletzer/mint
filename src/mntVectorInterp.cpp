@@ -225,11 +225,10 @@ static int mnt_vectorinterp__getVectors(VectorInterp_t** self,
             continue;
         }
 
-        mnt_vectorinterp__getTangentVectors(self, iTargetId, drdXsi, drdEta, normal, jac);
-
-        // parametric coordinates of the target point
-        double xsi = (*self)->pcoords[iTargetId][0];
-        double eta = (*self)->pcoords[iTargetId][1];
+        // parametric coordinates of the target point (moved slightly inside the cell
+        // if the Jacobian vanishes at the target, see getTangentVectors)
+        double xsi, eta;
+        mnt_vectorinterp__getTangentVectors(self, iTargetId, xsi, eta, drdXsi, drdEta, normal, jac);
 
         // covariant components of the field in the reference cell
         element->getCellDofs((*self)->grid, cellId, data, placement, dofs);
