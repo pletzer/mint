@@ -15,43 +15,31 @@ jobs:
 
       matrix:
         build_type: [Release]
-        c_compiler: [x86_64-conda-linux-gnu-gcc, clang]
+        c_compiler: [gcc, clang]
         include:
-          - c_compiler: x86_64-conda-linux-gnu-gcc
-            cpp_compiler: x86_64-conda-linux-gnu-g++
+          - c_compiler: gcc
+            cpp_compiler: g++
           - c_compiler: clang
             cpp_compiler: clang++
 
     steps:
     - uses: actions/checkout@v7
 
-    # Use conda-forge for VTK/netcdf: the distro libvtk9-dev now tracks VTK 9.5,
-    # which requires Qt6 at configure time.
-    - name: Set up Miniforge
-      uses: conda-incubator/setup-miniconda@v4
-      with:
-        miniforge-version: latest
-        activate-environment: mint-env
-        auto-activate: false
-        channels: conda-forge
-        channel-priority: strict
-
     - name: Install dependencies
-      shell: bash -el {0}
       run: |
-        conda install -y \
-          cmake \
-          ninja \
-          tbb-devel \
-          libnetcdf \
-          vtk \
-          numpy \
-          python \
-          zlib \
-          gcc_linux-64 \
-          gxx_linux-64
         sudo apt-get update
-        sudo apt-get install -y build-essential clang libomp-dev libgl1-mesa-dev libxt-dev
+        # libvtk9-dev is VTK 9.5 on current runners and needs Qt6 at configure time
+        sudo apt-get install -y \
+          build-essential \
+          cmake \
+          libnetcdf-dev \
+          libvtk9-dev \
+          libgl1-mesa-dev \
+          libxt-dev \
+          libomp-dev \
+          qt6-base-dev \
+          qt6-tools-dev \
+          libqt6opengl6-dev
 
     - name: Set reusable strings
       id: strings
@@ -60,7 +48,6 @@ jobs:
         echo "build-output-dir=${{ github.workspace }}/build" >> "$GITHUB_OUTPUT"
 
     - name: Configure CMake
-      shell: bash -el {0}
       run: >
         cmake
         -B ${{ steps.strings.outputs.build-output-dir }}
@@ -68,17 +55,14 @@ jobs:
         -DCMAKE_C_COMPILER=${{ matrix.c_compiler }}
         -DCMAKE_CXX_COMPILER=${{ matrix.cpp_compiler }}
         -DCMAKE_BUILD_TYPE=${{ matrix.build_type }}
-        -DCMAKE_PREFIX_PATH=$CONDA_PREFIX
 
     - name: Build
-      shell: bash -el {0}
       run: >
         cmake --build
         ${{ steps.strings.outputs.build-output-dir }}
         --config ${{ matrix.build_type }}
 
     - name: Test
-      shell: bash -el {0}
       working-directory: ${{ steps.strings.outputs.build-output-dir }}
       run: >
         ctest
