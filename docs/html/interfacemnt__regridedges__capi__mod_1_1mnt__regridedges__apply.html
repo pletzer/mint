@@ -83,27 +83,28 @@ $(function() {
 </div><!--header-->
 <div class="contents">
 
-<p>Apply the weights to an edge field with unique edge Ids.  
+<p>Apply the weights to an edge field.  
  <a href="#details">More...</a></p>
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-methods" class="groupheader"><a id="pub-methods" name="pub-methods"></a>
 Public Member Functions</h2></td></tr>
-<tr class="memitem:af3794b84bd177dfd53229aa7ca5ea44a" id="r_af3794b84bd177dfd53229aa7ca5ea44a"><td class="memItemLeft" align="right" valign="top">integer(c_int) function&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#af3794b84bd177dfd53229aa7ca5ea44a">mnt_regridedges_apply</a> (obj, src_data, dst_data)</td></tr>
+<tr class="memitem:a70966564086d4a4bbd1a6408a5bc9588" id="r_a70966564086d4a4bbd1a6408a5bc9588"><td class="memItemLeft" align="right" valign="top">integer(c_int) function&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a70966564086d4a4bbd1a6408a5bc9588">mnt_regridedges_apply</a> (obj, src_data, dst_data, placement)</td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
-<div class="textblock"><p>Apply the weights to an edge field with unique edge Ids. </p>
+<div class="textblock"><p>Apply the weights to an edge field. </p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramname">obj</td><td>instance of mntRegridEdges_t (opaque handle) </td></tr>
-    <tr><td class="paramname">src_data</td><td>source field defined for each unique edge Id </td></tr>
-    <tr><td class="paramname">dst_data</td><td>destination field defined for each for each unique edge Id </td></tr>
+    <tr><td class="paramname">src_data</td><td>source edge field </td></tr>
+    <tr><td class="paramname">dst_data</td><td>destination edge field (output) </td></tr>
+    <tr><td class="paramname">placement</td><td>MNT_CELL_BY_CELL_DATA or MNT_UNIQUE_EDGE_DATA </td></tr>
   </table>
   </dd>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>0 if successful </dd></dl>
 </div><a name="doc-constructors" id="doc-constructors"></a><h2 id="header-doc-constructors" class="groupheader">Constructor &amp; Destructor Documentation</h2>
-<a id="af3794b84bd177dfd53229aa7ca5ea44a" name="af3794b84bd177dfd53229aa7ca5ea44a"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#af3794b84bd177dfd53229aa7ca5ea44a">&#9670;&#160;</a></span>mnt_regridedges_apply()</h2>
+<a id="a70966564086d4a4bbd1a6408a5bc9588" name="a70966564086d4a4bbd1a6408a5bc9588"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a70966564086d4a4bbd1a6408a5bc9588">&#9670;&#160;</a></span>mnt_regridedges_apply()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -121,7 +122,12 @@ Public Member Functions</h2></td></tr>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">real(c_double), dimension(*), intent(out)</td>          <td class="paramname"><span class="paramname"><em>dst_data</em></span>&#160;)</td>
+          <td class="paramtype">real(c_double), dimension(*), intent(out)</td>          <td class="paramname"><span class="paramname"><em>dst_data</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">integer(c_int), value</td>          <td class="paramname"><span class="paramname"><em>placement</em></span>&#160;)</td>
         </tr>
       </table>
 </div><div class="memdoc">
@@ -129,7 +135,7 @@ Public Member Functions</h2></td></tr>
 </div>
 </div>
 <hr/>The documentation for this interface was generated from the following file:<ul>
-<li>/Users/apletzer/work/mint/src/<a class="el" href="mnt__regridedges__capi__mod_8f90.html">mnt_regridedges_capi_mod.f90</a></li>
+<li>/Users/apletzer/work/mint-dev/src/<a class="el" href="mnt__regridedges__capi__mod_8f90.html">mnt_regridedges_capi_mod.f90</a></li>
 </ul>
 </div><!-- contents -->
 <!-- start footer part -->

@@ -104,6 +104,7 @@ Public Attributes</h2></td></tr>
 <tr class="memdesc:a5034fe93bbd035c9848196a311319164"><td class="mdescLeft">&#160;</td><td class="mdescRight">source grid object  <br /></td></tr>
 <tr class="memitem:a79f0c713ad5b1252c8fe4325c14adf0a" id="r_a79f0c713ad5b1252c8fe4325c14adf0a"><td class="memItemLeft" align="right" valign="top">QuadEdgeIter&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a79f0c713ad5b1252c8fe4325c14adf0a">edgeConnectivity</a></td></tr>
 <tr class="memdesc:a79f0c713ad5b1252c8fe4325c14adf0a"><td class="mdescLeft">&#160;</td><td class="mdescRight">edge connectivity iterator  <br /></td></tr>
+<tr class="memitem:a21917b508eaaa8c50af201ded3feeeb5" id="r_a21917b508eaaa8c50af201ded3feeeb5"><td class="memItemLeft" align="right" valign="top">WhitneyElement *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a21917b508eaaa8c50af201ded3feeeb5">srcElement</a></td></tr>
 <tr class="memitem:a426e8cc710d3d79ac227e0a1ac6c01df" id="r_a426e8cc710d3d79ac227e0a1ac6c01df"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a426e8cc710d3d79ac227e0a1ac6c01df">ndims</a></td></tr>
 <tr class="memdesc:a426e8cc710d3d79ac227e0a1ac6c01df"><td class="mdescLeft">&#160;</td><td class="mdescRight">number of dimensions  <br /></td></tr>
 <tr class="memitem:a6c269d51205e50ccfb7c9ebf969076d0" id="r_a6c269d51205e50ccfb7c9ebf969076d0"><td class="memItemLeft" align="right" valign="top">std::vector&lt; std::string &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a6c269d51205e50ccfb7c9ebf969076d0">dimNames</a></td></tr>
@@ -129,7 +130,7 @@ Public Attributes</h2></td></tr>
 <tr class="memitem:ade6313d132285c94a7d193e9b3e44889" id="r_ade6313d132285c94a7d193e9b3e44889"><td class="memItemLeft" align="right" valign="top">std::vector&lt; std::size_t &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ade6313d132285c94a7d193e9b3e44889">startIndices</a></td></tr>
 <tr class="memdesc:ade6313d132285c94a7d193e9b3e44889"><td class="mdescLeft">&#160;</td><td class="mdescRight">start indices for multi-array iterator  <br /></td></tr>
 <tr class="memitem:abe52efd88046d207dd339532d254b941" id="r_abe52efd88046d207dd339532d254b941"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#abe52efd88046d207dd339532d254b941">srcGridIsOwned</a></td></tr>
-<tr class="memdesc:abe52efd88046d207dd339532d254b941"><td class="mdescLeft">&#160;</td><td class="mdescRight">whether the gridder owns the grids  <br /></td></tr>
+<tr class="memdesc:abe52efd88046d207dd339532d254b941"><td class="mdescLeft">&#160;</td><td class="mdescRight">whether the regridder owns the grids (true for the grids created by mnt_regridedges_new, false for grids set with mnt_regridedges_setSrcGrid/setDstGrid, which belong to the caller)  <br /></td></tr>
 <tr class="memitem:a931475f08172d9b4cc33d8d422fe360b" id="r_a931475f08172d9b4cc33d8d422fe360b"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a931475f08172d9b4cc33d8d422fe360b">dstGridIsOwned</a></td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
@@ -310,6 +311,20 @@ Public Attributes</h2></td></tr>
 
 </div>
 </div>
+<a id="a21917b508eaaa8c50af201ded3feeeb5" name="a21917b508eaaa8c50af201ded3feeeb5"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a21917b508eaaa8c50af201ded3feeeb5">&#9670;&#160;</a></span>srcElement</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">WhitneyElement* RegridEdges_t::srcElement</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
 <a id="abe52efd88046d207dd339532d254b941" name="abe52efd88046d207dd339532d254b941"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#abe52efd88046d207dd339532d254b941">&#9670;&#160;</a></span>srcGridIsOwned</h2>
 
@@ -322,7 +337,7 @@ Public Attributes</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p>whether the gridder owns the grids </p>
+<p>whether the regridder owns the grids (true for the grids created by mnt_regridedges_new, false for grids set with mnt_regridedges_setSrcGrid/setDstGrid, which belong to the caller) </p>
 
 </div>
 </div>
@@ -503,7 +518,7 @@ Public Attributes</h2></td></tr>
 </div>
 </div>
 <hr/>The documentation for this struct was generated from the following file:<ul>
-<li>/Users/apletzer/work/mint/src/<a class="el" href="mnt_regrid_edges_8h_source.html">mntRegridEdges.h</a></li>
+<li>/Users/apletzer/work/mint-dev/src/<a class="el" href="mnt_regrid_edges_8h_source.html">mntRegridEdges.h</a></li>
 </ul>
 </div><!-- contents -->
 <!-- start footer part -->

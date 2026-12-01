@@ -8,6 +8,7 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
 
     strategy:
       fail-fast: false
@@ -22,11 +23,12 @@ jobs:
             cpp_compiler: clang++
 
     steps:
-    - uses: actions/checkout@v4
+    - uses: actions/checkout@v7
 
     - name: Install dependencies
       run: |
         sudo apt-get update
+        # libvtk9-dev is VTK 9.5 on current runners and needs Qt6 at configure time
         sudo apt-get install -y \
           build-essential \
           cmake \
@@ -34,9 +36,10 @@ jobs:
           libvtk9-dev \
           libgl1-mesa-dev \
           libxt-dev \
-          qtbase5-dev \
-          qttools5-dev \
-          libqt5x11extras5-dev
+          libomp-dev \
+          qt6-base-dev \
+          qt6-tools-dev \
+          libqt6opengl6-dev
 
     - name: Set reusable strings
       id: strings

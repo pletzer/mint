@@ -228,7 +228,13 @@ static int mnt_vectorinterp__getVectors(VectorInterp_t** self,
         // parametric coordinates of the target point (moved slightly inside the cell
         // if the Jacobian vanishes at the target, see getTangentVectors)
         double xsi, eta;
-        mnt_vectorinterp__getTangentVectors(self, iTargetId, xsi, eta, drdXsi, drdEta, normal, jac);
+        int ier = mnt_vectorinterp__getTangentVectors(self, iTargetId, xsi, eta, drdXsi, drdEta, normal, jac);
+        if (ier > 0) {
+            // bad cell or non-positive Jacobian, the vector cannot be computed
+            numFailures++;
+            // next target
+            continue;
+        }
 
         // covariant components of the field in the reference cell
         element->getCellDofs((*self)->grid, cellId, data, placement, dofs);
