@@ -5,7 +5,7 @@
 <meta http-equiv="X-UA-Compatible" content="IE=11"/>
 <meta name="generator" content="Doxygen 1.14.0"/>
 <meta name="viewport" content="width=device-width, initial-scale=1"/>
-<title>MINT: /Users/apletzer/work/mint/src/mntRegridEdges.h File Reference</title>
+<title>MINT: /Users/apletzer/work/mint-dev/src/mntRegridEdges.h File Reference</title>
 <link href="tabs.css" rel="stylesheet" type="text/css"/>
 <script type="text/javascript" src="jquery.js"></script>
 <script type="text/javascript" src="dynsections.js"></script>
@@ -71,7 +71,7 @@ $(function() {
 
 <div id="nav-path" class="navpath">
   <ul>
-<li class="navelem"><a href="dir_68267d1309a1af8e8297ef4c3efbcdba.html">src</a></li>  </ul>
+<li class="navelem"><a href="dir_d522931ffa1371640980b621734a4381.html">Users</a></li><li class="navelem"><a href="dir_f95924f3d51249e8506b141d7d12173d.html">apletzer</a></li><li class="navelem"><a href="dir_a5f8cd8d7e4a2617ec5633a5ed707ac4.html">work</a></li><li class="navelem"><a href="dir_3bdc320e7d405af4ffb4e10b84f6d2a1.html">mint-dev</a></li><li class="navelem"><a href="dir_5a87da5dbe65d8e797687e96ae060012.html">src</a></li>  </ul>
 </div>
 </div><!-- top -->
 <div id="doc-content">
@@ -93,6 +93,7 @@ $(function() {
 <code>#include &lt;vmtCellLocator.h&gt;</code><br />
 <code>#include &lt;<a class="el" href="mnt_grid_8h_source.html">mntGrid.h</a>&gt;</code><br />
 <code>#include &lt;mntQuadEdgeIter.h&gt;</code><br />
+<code>#include &lt;mntWhitneyElement.h&gt;</code><br />
 <code>#include &lt;mntNcAttributes.h&gt;</code><br />
 <code>#include &lt;mntNcFieldRead.h&gt;</code><br />
 <code>#include &lt;mntNcFieldWrite.h&gt;</code><br />
@@ -117,6 +118,10 @@ Functions</h2></td></tr>
 <tr class="memdesc:a25b0237e7a1851454eea8cba1108f6db"><td class="mdescLeft">&#160;</td><td class="mdescRight">Destructor.  <br /></td></tr>
 <tr class="memitem:a4924e18ed6c2a3cd815529254e7f0f7c" id="r_a4924e18ed6c2a3cd815529254e7f0f7c"><td class="memItemLeft" align="right" valign="top">LIBRARY_API int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a4924e18ed6c2a3cd815529254e7f0f7c">mnt_regridedges_setSrcGrid</a> (<a class="el" href="struct_regrid_edges__t.html">RegridEdges_t</a> **self, <a class="el" href="struct_grid__t.html">Grid_t</a> *grid)</td></tr>
 <tr class="memdesc:a4924e18ed6c2a3cd815529254e7f0f7c"><td class="mdescLeft">&#160;</td><td class="mdescRight">Set the source grid.  <br /></td></tr>
+<tr class="memitem:adf96ac9747eb7a66e726eea2ceaff44f" id="r_adf96ac9747eb7a66e726eea2ceaff44f"><td class="memItemLeft" align="right" valign="top">LIBRARY_API int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#adf96ac9747eb7a66e726eea2ceaff44f">mnt_regridedges_setOrder</a> (<a class="el" href="struct_regrid_edges__t.html">RegridEdges_t</a> **self, int order)</td></tr>
+<tr class="memdesc:adf96ac9747eb7a66e726eea2ceaff44f"><td class="mdescLeft">&#160;</td><td class="mdescRight">Set the order of the source edge element.  <br /></td></tr>
+<tr class="memitem:a95a897a9c52713943eb860b18e385138" id="r_a95a897a9c52713943eb860b18e385138"><td class="memItemLeft" align="right" valign="top">LIBRARY_API int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a95a897a9c52713943eb860b18e385138">mnt_regridedges_getOrder</a> (<a class="el" href="struct_regrid_edges__t.html">RegridEdges_t</a> **self, int *order)</td></tr>
+<tr class="memdesc:a95a897a9c52713943eb860b18e385138"><td class="mdescLeft">&#160;</td><td class="mdescRight">Get the order of the source edge element.  <br /></td></tr>
 <tr class="memitem:af15da6343a612939e6e26bd64593d9cc" id="r_af15da6343a612939e6e26bd64593d9cc"><td class="memItemLeft" align="right" valign="top">LIBRARY_API int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#af15da6343a612939e6e26bd64593d9cc">mnt_regridedges_setDstGrid</a> (<a class="el" href="struct_regrid_edges__t.html">RegridEdges_t</a> **self, <a class="el" href="struct_grid__t.html">Grid_t</a> *grid)</td></tr>
 <tr class="memdesc:af15da6343a612939e6e26bd64593d9cc"><td class="mdescLeft">&#160;</td><td class="mdescRight">Set the destination grid.  <br /></td></tr>
 <tr class="memitem:ae565af756a08f8f1ac5df515d48d5fec" id="r_ae565af756a08f8f1ac5df515d48d5fec"><td class="memItemLeft" align="right" valign="top">LIBRARY_API int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ae565af756a08f8f1ac5df515d48d5fec">mnt_regridedges_setSrcGridFlags</a> (<a class="el" href="struct_regrid_edges__t.html">RegridEdges_t</a> **self, int fixLonAcrossDateline, int averageLonAtPole)</td></tr>
@@ -695,6 +700,37 @@ Functions</h2></td></tr>
 
 </div>
 </div>
+<a id="a95a897a9c52713943eb860b18e385138" name="a95a897a9c52713943eb860b18e385138"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a95a897a9c52713943eb860b18e385138">&#9670;&#160;</a></span>mnt_regridedges_getOrder()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">LIBRARY_API int mnt_regridedges_getOrder </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="struct_regrid_edges__t.html">RegridEdges_t</a> **</td>          <td class="paramname"><span class="paramname"><em>self</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">int *</td>          <td class="paramname"><span class="paramname"><em>order</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Get the order of the source edge element. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">self</td><td>instance of the regridding object </td></tr>
+    <tr><td class="paramname">order</td><td>1 or 2 (output) </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>error code (0 = OK) </dd></dl>
+
+</div>
+</div>
 <a id="ad1e6e3a794466f39249cff036a9788ac" name="ad1e6e3a794466f39249cff036a9788ac"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#ad1e6e3a794466f39249cff036a9788ac">&#9670;&#160;</a></span>mnt_regridedges_initSliceIter()</h2>
 
@@ -981,7 +1017,9 @@ Slicing allows one to iterate over non-horizontal dimensions (e.g. height, time,
 <dl class="section return"><dt>Returns</dt><dd>error code (0 is OK) </dd></dl>
 <dl class="section note"><dt>Note</dt><dd>This does not create the object, user must call mnt_regridedges_new prior to this call </dd>
 <dd>
-Supplying the length of the filename string allows one to call this function from Fortran </dd></dl>
+Supplying the length of the filename string allows one to call this function from Fortran </dd>
+<dd>
+Fails (error 15) if the weights were computed with a different source element order, files without a "src_element_order" attribute are assumed to be order 1 </dd></dl>
 
 </div>
 </div>
@@ -1092,6 +1130,7 @@ Supplying the length of the filename string allows one to call this function fro
   </dd>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>error code (0 = OK) </dd></dl>
+<dl class="section note"><dt>Note</dt><dd>the grid is borrowed, it remains owned by the caller and must outlive the regridding object. A subsequent mnt_regridedges_loadDstGrid loads into this grid. </dd></dl>
 
 </div>
 </div>
@@ -1133,6 +1172,38 @@ Supplying the length of the filename string allows one to call this function fro
 
 </div>
 </div>
+<a id="adf96ac9747eb7a66e726eea2ceaff44f" name="adf96ac9747eb7a66e726eea2ceaff44f"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#adf96ac9747eb7a66e726eea2ceaff44f">&#9670;&#160;</a></span>mnt_regridedges_setOrder()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">LIBRARY_API int mnt_regridedges_setOrder </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="struct_regrid_edges__t.html">RegridEdges_t</a> **</td>          <td class="paramname"><span class="paramname"><em>self</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">int</td>          <td class="paramname"><span class="paramname"><em>order</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Set the order of the source edge element. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">self</td><td>instance of the regridding object </td></tr>
+    <tr><td class="paramname">order</td><td>1 (lowest order Whitney element, the default) or 2 (second order element on 2x2 blocks of source grid cells, using the same edge data) </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>error code (0 = OK), the order is unchanged on error </dd></dl>
+<dl class="section note"><dt>Note</dt><dd>call after setting or loading the source grid and before computing or loading the weights, changing the order discards the weights. Order 2 requires a source grid with UGRID connectivity that can be tiled into 2x2 blocks of cells. The destination data are always edge integrals </dd></dl>
+
+</div>
+</div>
 <a id="a4924e18ed6c2a3cd815529254e7f0f7c" name="a4924e18ed6c2a3cd815529254e7f0f7c"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a4924e18ed6c2a3cd815529254e7f0f7c">&#9670;&#160;</a></span>mnt_regridedges_setSrcGrid()</h2>
 
@@ -1161,6 +1232,7 @@ Supplying the length of the filename string allows one to call this function fro
   </dd>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>error code (0 = OK) </dd></dl>
+<dl class="section note"><dt>Note</dt><dd>the grid is borrowed, it remains owned by the caller and must outlive the regridding object. A subsequent mnt_regridedges_loadSrcGrid loads into this grid. </dd></dl>
 
 </div>
 </div>
