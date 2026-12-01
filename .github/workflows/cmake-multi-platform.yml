@@ -31,7 +31,7 @@ jobs:
       with:
         miniforge-version: latest
         activate-environment: mint-env
-        auto-activate-base: false
+        auto-activate: false
         channels: conda-forge
         channel-priority: strict
 
