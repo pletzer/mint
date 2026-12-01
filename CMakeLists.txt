@@ -1,5 +1,11 @@
 cmake_minimum_required(VERSION 3.15)
 
+# CMake >= 3.30 removed FindBoost, use the config files shipped with Boost instead
+# (the policy does not exist in older versions of CMake)
+if (POLICY CMP0167)
+    cmake_policy(SET CMP0167 NEW)
+endif ()
+
 ###################################################
 #
 # CMakeLists.txt for MINT
