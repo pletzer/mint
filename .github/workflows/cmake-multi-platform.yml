@@ -24,19 +24,30 @@ jobs:
     steps:
     - uses: actions/checkout@v4
 
+    # Use conda-forge for VTK/netcdf: the distro libvtk9-dev now tracks VTK 9.5,
+    # which requires Qt6 at configure time.
+    - name: Set up Miniforge
+      uses: conda-incubator/setup-miniconda@v3
+      with:
+        miniforge-version: latest
+        activate-environment: mint-env
+        auto-activate-base: false
+        channels: conda-forge
+        channel-priority: strict
+
     - name: Install dependencies
+      shell: bash -el {0}
       run: |
-        sudo apt-get update
-        sudo apt-get install -y \
-          build-essential \
+        conda install -y \
           cmake \
-          libnetcdf-dev \
-          libvtk9-dev \
-          libgl1-mesa-dev \
-          libxt-dev \
-          qtbase5-dev \
-          qttools5-dev \
-          libqt5x11extras5-dev
+          ninja \
+          tbb-devel \
+          libnetcdf \
+          vtk-base \
+          numpy \
+          python
+        sudo apt-get update
+        sudo apt-get install -y build-essential clang libgl1-mesa-dev libxt-dev
 
     - name: Set reusable strings
       id: strings
@@ -45,6 +56,7 @@ jobs:
         echo "build-output-dir=${{ github.workspace }}/build" >> "$GITHUB_OUTPUT"
 
     - name: Configure CMake
+      shell: bash -el {0}
       run: >
         cmake
         -B ${{ steps.strings.outputs.build-output-dir }}
@@ -52,14 +64,17 @@ jobs:
         -DCMAKE_C_COMPILER=${{ matrix.c_compiler }}
         -DCMAKE_CXX_COMPILER=${{ matrix.cpp_compiler }}
         -DCMAKE_BUILD_TYPE=${{ matrix.build_type }}
+        -DCMAKE_PREFIX_PATH=$CONDA_PREFIX
 
     - name: Build
+      shell: bash -el {0}
       run: >
         cmake --build
         ${{ steps.strings.outputs.build-output-dir }}
         --config ${{ matrix.build_type }}
 
     - name: Test
+      shell: bash -el {0}
       working-directory: ${{ steps.strings.outputs.build-output-dir }}
       run: >
         ctest
