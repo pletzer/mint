@@ -43,7 +43,7 @@ jobs:
           ninja \
           tbb-devel \
           libnetcdf \
-          vtk-base \
+          vtk \
           numpy \
           python
         sudo apt-get update
