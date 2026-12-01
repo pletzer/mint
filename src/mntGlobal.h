@@ -9,4 +9,11 @@
 #define MNT_FUNC_SPACE_W1 1
 #define MNT_FUNC_SPACE_W2 2
 
+// Collapsed cells (e.g. pole cells of a lon-lat grid in x, y, z): the pointwise Jacobian
+// is treated as vanishing when it is below MNT_COLLAPSED_JAC_TOL times the cell-average
+// Jacobian, in which case the target is moved inward, in parametric coordinates, by a
+// relative amount MNT_COLLAPSED_SHIFT towards the cell centre.
+#define MNT_COLLAPSED_JAC_TOL 1.e-10
+#define MNT_COLLAPSED_SHIFT 1.e-8
+
 #endif // MNT_GLOBAL

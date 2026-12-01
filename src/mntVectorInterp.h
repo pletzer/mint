@@ -381,8 +381,6 @@ inline int mnt_vectorinterp__getTangentVectors(VectorInterp_t** self, std::size_
         // coordinates) the Jacobian vanishes at the collapsed vertex and the vector
         // there is a 0/0 limit. Evaluate it just inside the cell instead, moving the
         // point a distance of at most 0.5*MNT_COLLAPSED_SHIFT towards the cell centre.
-        const double MNT_COLLAPSED_JAC_TOL = 1.e-10;
-        const double MNT_COLLAPSED_SHIFT = 1.e-8;
         if (jacAvg > 0 && jac <= MNT_COLLAPSED_JAC_TOL*jacAvg) {
             xsi = 0.5 + (1.0 - MNT_COLLAPSED_SHIFT)*(xsi - 0.5);
             eta = 0.5 + (1.0 - MNT_COLLAPSED_SHIFT)*(eta - 0.5);

@@ -22,12 +22,12 @@ jobs:
             cpp_compiler: clang++
 
     steps:
-    - uses: actions/checkout@v4
+    - uses: actions/checkout@v7
 
     # Use conda-forge for VTK/netcdf: the distro libvtk9-dev now tracks VTK 9.5,
     # which requires Qt6 at configure time.
     - name: Set up Miniforge
-      uses: conda-incubator/setup-miniconda@v3
+      uses: conda-incubator/setup-miniconda@v4
       with:
         miniforge-version: latest
         activate-environment: mint-env
@@ -47,7 +47,7 @@ jobs:
           numpy \
           python
         sudo apt-get update
-        sudo apt-get install -y build-essential clang libgl1-mesa-dev libxt-dev
+        sudo apt-get install -y build-essential clang libomp-dev libgl1-mesa-dev libxt-dev
 
     - name: Set reusable strings
       id: strings
