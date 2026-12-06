@@ -105,6 +105,17 @@ private:
 
     void __assignCoefficientsToSegments();
 
+    /**
+     * Whether the parametric coordinates xi in a cell are at a vanishing Jacobian (or not finite)
+     */
+    bool __isCollapsed(vtkIdType cellId, const Vec3& xi) const;
+
+    /**
+     * Parametric coordinates of end point p of a sub-segment, moved inward along the sub-segment
+     * (towards pOther) if p is at a collapsed vertex of the cell
+     */
+    void __getParametricCoords(vtkIdType cellId, const Vec3& p, const Vec3& pOther, Vec3& xi) const;
+
     // grid cell Ids for each segment
     std::vector<vtkIdType> segCellIds;
 
