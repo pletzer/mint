@@ -1,5 +1,9 @@
 #include "mntLogger.h"
 #include <mntPolysegmentIter.h>
+#include <mntGlobal.h>
+#include <vtkCell.h>
+#include <vtkPoints.h>
+#include <cmath>
 #include <vtkIdList.h>
 #include <vtkGenericCell.h>
 #include <limits>
@@ -16,6 +20,88 @@ struct TCmpFunctor {
     }
     std::vector<double> tVals;
 };
+
+
+namespace {
+
+Vec3 crossProd(const Vec3& a, const Vec3& b) {
+    Vec3 r;
+    r[0] = a[1]*b[2] - a[2]*b[1];
+    r[1] = a[2]*b[0] - a[0]*b[2];
+    r[2] = a[0]*b[1] - a[1]*b[0];
+    return r;
+}
+
+}
+
+/**
+ * Whether a point of a cell with parametric coordinates xi is at a vanishing Jacobian, e.g. the
+ * collapsed vertex of a pole cell of a lon-lat grid in x, y, z. There the cell map cannot be
+ * inverted (a whole reference edge maps to the point) and the parametric coordinates are 0/0, in
+ * practice NaN. Same test as in VectorInterp: the pointwise Jacobian is below
+ * MNT_COLLAPSED_JAC_TOL times the cell-average Jacobian.
+ */
+bool
+PolysegmentIter::__isCollapsed(vtkIdType cellId, const Vec3& xi) const {
+
+    if (!std::isfinite(xi[0]) || !std::isfinite(xi[1])) {
+        return true;
+    }
+
+    vtkCell* cell = this->grid->GetCell(cellId);
+    Vec3 v0, v1, v2, v3;
+    cell->GetPoints()->GetPoint(0, &v0[0]);
+    cell->GetPoints()->GetPoint(1, &v1[0]);
+    cell->GetPoints()->GetPoint(2, &v2[0]);
+    cell->GetPoints()->GetPoint(3, &v3[0]);
+
+    Vec3 a = v1 - v0;
+    Vec3 b = v2 - v1;
+    Vec3 c = v2 - v3;
+    Vec3 d = v3 - v0;
+
+    // reference normal from the diagonals, as in VectorInterp (zHat for a degenerate quad)
+    Vec3 normal = crossProd(v2 - v0, v3 - v1);
+    double normalNorm = std::sqrt(dot(normal, normal));
+    if (normalNorm > 0) {
+        normal = normal / normalNorm;
+    }
+    else {
+        normal[0] = 0.; normal[1] = 0.; normal[2] = 1.;
+    }
+
+    double a013 = dot(normal, crossProd(a, d));
+    double a120 = dot(normal, crossProd(a, b));
+    double a231 = dot(normal, crossProd(c, b));
+    double a302 = dot(normal, crossProd(c, d));
+    double jacAvg = 0.25*(a013 + a120 + a231 + a302);
+    if (jacAvg <= 0) {
+        // bad cell, nothing sensible to compare with
+        return false;
+    }
+
+    Vec3 drdXsi = (1.0 - xi[1])*a + xi[1]*c;
+    Vec3 drdEta = (1.0 - xi[0])*d + xi[0]*b;
+    double jac = dot(normal, crossProd(drdXsi, drdEta));
+    return jac <= MNT_COLLAPSED_JAC_TOL*jacAvg;
+}
+
+/**
+ * Cell parametric coordinates of the end point p of a sub-segment, whose other end is pOther.
+ * If p is at a vanishing Jacobian (collapsed cell vertex) its parametric coordinates are
+ * undefined, so p is moved inward, along the sub-segment, by the relative amount
+ * MNT_COLLAPSED_SHIFT. This is the limit of the coordinates as the sub-segment approaches p,
+ * which is what the integral of the basis functions along the sub-segment needs.
+ */
+void
+PolysegmentIter::__getParametricCoords(vtkIdType cellId, const Vec3& p, const Vec3& pOther,
+                                       Vec3& xi) const {
+    this->locator->getParametricCoords(this->grid, cellId, p, xi);
+    if (this->__isCollapsed(cellId, xi)) {
+        Vec3 q = p + MNT_COLLAPSED_SHIFT*(pOther - p);
+        this->locator->getParametricCoords(this->grid, cellId, q, xi);
+    }
+}
 
 
 PolysegmentIter::PolysegmentIter(vtkUnstructuredGrid* grid,
@@ -86,8 +172,8 @@ PolysegmentIter::PolysegmentIter(vtkUnstructuredGrid* grid,
 
         // compute the cell parametric coords, consistently with how the
         // locator found the entry/exit points
-        this->locator->getParametricCoords(this->grid, cId, pa, xia);
-        this->locator->getParametricCoords(this->grid, cId, pb, xib);
+        this->__getParametricCoords(cId, pa, pb, xia);
+        this->__getParametricCoords(cId, pb, pa, xib);
 
         // fill in
         this->segCellIds.push_back(cId);
