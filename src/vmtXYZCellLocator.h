@@ -88,6 +88,9 @@ private:
     // centre of the central projection of points onto the cells, see setProjectionCentre
     Vec3 projCentre;
 
+    /// mean cell diagonal, sets the scale of the cell search box (see findCellAlongLine)
+    double typicalCellDiameter;
+
     /**
      * Choose the projection centre: the origin if every cell faces it from
      * the same side (e.g. a sphere), otherwise a point far off the mesh

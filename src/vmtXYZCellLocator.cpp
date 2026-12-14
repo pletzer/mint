@@ -21,6 +21,7 @@ vmtXYZCellLocator::vmtXYZCellLocator() {
     this->scratchCell = vtkGenericCell::New();
     this->grid = nullptr;
     this->projCentre = Vec3(0.0);
+    this->typicalCellDiameter = 0.0;
 }
 
 
@@ -47,6 +48,7 @@ void
 vmtXYZCellLocator::BuildLocator() {
     this->locator->BuildLocator();
     this->projCentre = Vec3(0.0);
+    this->typicalCellDiameter = 0.0;
     this->setProjectionCentre();
 }
 
@@ -64,6 +66,7 @@ vmtXYZCellLocator::setProjectionCentre() {
     Vec3 verts[4];
     Vec3 meanCentroid(0.0), meanNormal(0.0);
     double minCos = 1.0, maxCos = -1.0;
+    double sumDiagonals = 0.0;
     double bounds[6];
     this->grid->GetBounds(bounds);
     double diam = std::sqrt((bounds[1] - bounds[0])*(bounds[1] - bounds[0]) +
@@ -78,10 +81,13 @@ vmtXYZCellLocator::setProjectionCentre() {
             meanNormal += n / nn;
         }
         meanCentroid += c;
+        sumDiagonals += 0.5*(std::sqrt(dot(verts[2] - verts[0], verts[2] - verts[0])) +
+                             std::sqrt(dot(verts[3] - verts[1], verts[3] - verts[1])));
         double cosAngle = (nn > 0. && cc > 0.) ? dot(n, c) / (nn * cc) : 0.0;
         minCos = std::min(minCos, cosAngle);
         maxCos = std::max(maxCos, cosAngle);
     }
+    this->typicalCellDiameter = sumDiagonals / double(numCells);
     // every cell faces the origin, from the same side
     if (minCos > 0.1 || maxCos < -0.1) {
         return;
@@ -312,6 +318,13 @@ vmtXYZCellLocator::findCellAlongLine(const Vec3& pBeg, const Vec3& direction, do
     vtkIdType bestCellId = -1;
     double bestExit = t0;
     double halfWidth = 1.e-3 * std::max(r, 1.e-300);
+    // r is the distance from the projection centre, which for a flat mesh is
+    // 100 mesh diameters away: 1e-3*r would then be a box of ~0.1 mesh
+    // diameters, holding O(numCells) candidates whatever the cell size. Tie the
+    // box to the size of the cells instead (it grows below if it finds nothing).
+    if (this->typicalCellDiameter > 0.) {
+        halfWidth = std::min(halfWidth, 0.1 * this->typicalCellDiameter);
+    }
     q += this->projCentre;   // absolute coordinates, for the bucket search
     for (int grow = 0; grow < 12 && bestCellId < 0; ++grow) {
         double bbox[6] = {q[0] - halfWidth, q[0] + halfWidth,
